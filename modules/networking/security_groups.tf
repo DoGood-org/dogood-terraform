@@ -22,26 +22,15 @@ module "alb_sg" {
     }
   }
 
-  egress_rules = merge(
-    {
-      app_port = {
-        from_port                    = var.app_port
-        to_port                      = var.app_port
-        ip_protocol                  = "tcp"
-        description                  = "To ECS tasks only"
-        referenced_security_group_id = module.instance_sg.id
-      }
-    },
-    var.monitoring_enabled ? {
-      grafana = {
-        from_port                    = var.grafana_port
-        to_port                      = var.grafana_port
-        ip_protocol                  = "tcp"
-        description                  = "Grafana (monitoring.* listener rule)"
-        referenced_security_group_id = module.monitoring_sg.id
-      }
-    } : {}
-  )
+  egress_rules = {
+    app_port = {
+      from_port                    = var.app_port
+      to_port                      = var.app_port
+      ip_protocol                  = "tcp"
+      description                  = "To ECS tasks only"
+      referenced_security_group_id = module.instance_sg.id
+    }
+  }
 
   tags = {
     Name    = "${var.stage}-alb-sg"
@@ -208,7 +197,7 @@ module "db_proxy_sg" {
   }
 }
 
-# Monitoring task (Prometheus, Grafana, exporters). Ingress: Grafana from the ALB only.
+# Monitoring task (Prometheus, Grafana, exporters). No ingress: Grafana only through SSM.
 module "monitoring_sg" {
   source  = "terraform-aws-modules/security-group/aws"
   version = "~> 6.0"
@@ -219,16 +208,6 @@ module "monitoring_sg" {
   description     = "Security group for the monitoring task"
   vpc_id          = module.vpc.vpc_id
   use_name_prefix = false
-
-  ingress_rules = {
-    grafana = {
-      from_port                    = var.grafana_port
-      to_port                      = var.grafana_port
-      ip_protocol                  = "tcp"
-      description                  = "Grafana from the ALB"
-      referenced_security_group_id = module.alb_sg.id
-    }
-  }
 
   egress_rules = merge(
     {

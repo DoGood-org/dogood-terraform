@@ -1,24 +1,11 @@
-output "app_id" {
-  value = aws_amplify_app.this.id
+output "urls" {
+  value = [for p in var.subdomains : "https://${p == "" ? "" : "${p}."}${var.domain_name}"]
 }
 
-output "default_domain" {
-  value = aws_amplify_app.this.default_domain
-}
-
-output "branch_urls" {
-  value = {
-    for branch, cfg in var.branches :
-    branch => "https://${cfg.subdomain == "" ? "" : "${cfg.subdomain}."}${var.domain_name}"
-  }
-}
-
-output "certificate_verification_dns_record" {
-  description = "CNAME to create in Cloudflare for the Amplify-managed certificate"
-  value       = aws_amplify_domain_association.this.certificate_verification_dns_record
-}
-
-output "subdomain_dns_records" {
-  description = "CNAMEs to create in Cloudflare, per subdomain"
-  value       = { for sd in aws_amplify_domain_association.this.sub_domain : sd.prefix => sd.dns_record }
+output "dns_records" {
+  description = "CNAMEs for Cloudflare when cloudflare_zone_id is null; the certificate one must be DNS only"
+  value = local.dns_enabled ? {} : merge(
+    { (trimsuffix(local.certificate_record[0], ".")) = trimsuffix(local.certificate_record[2], ".") },
+    { for p, target in local.subdomain_targets : (p == "" ? var.domain_name : "${p}.${var.domain_name}") => target },
+  )
 }

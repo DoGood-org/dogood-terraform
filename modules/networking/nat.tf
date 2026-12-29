@@ -14,11 +14,6 @@ locals {
   }
 }
 
-moved {
-  from = module.nat
-  to   = module.nat[0]
-}
-
 module "nat" {
   source  = "RaJiska/fck-nat/aws"
   version = "~> 1.6"

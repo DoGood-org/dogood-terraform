@@ -21,7 +21,6 @@ module "network" {
   node_exporter_enabled = var.monitoring_enabled
   node_exporter_port    = local.node_exporter_port
   ecs_exporter_port     = local.ecs_exporter_port
-  grafana_port          = local.grafana_port
 }
 
 module "database" {
@@ -70,12 +69,36 @@ module "backend" {
   health_check_path                  = var.app_health_check_path
   public_alb_enabled                 = var.alb_public_enabled
   internal_alb_enabled               = var.alb_internal_enabled
-  container_image                    = "${data.aws_ecr_repository.backend.repository_url}:e6000713ebc4e05d27f9add29788fecc719df343"
+  container_image                    = "${data.aws_ecr_repository.backend.repository_url}:${var.backend_image_tag}"
   ecr_repository_arn                 = data.aws_ecr_repository.backend.arn
-  tls_hostnames                      = var.api_hostname == null ? [] : compact([var.api_hostname, var.monitoring_hostname])
+  tls_hostnames                      = var.api_hostname == null ? [] : [var.api_hostname]
   api_hostname                       = var.api_hostname
+  api_proxied                        = var.api_proxied
+  cloudflare_zone_id                 = var.cloudflare_zone_id
   ecs_exporter_enabled               = var.monitoring_enabled
   ecs_exporter_port                  = local.ecs_exporter_port
+}
+
+module "frontend" {
+  source = "./modules/frontend"
+  count  = var.amplify_app_id == null ? 0 : 1
+
+  stage        = var.stage
+  app_id       = var.amplify_app_id
+  branch_name  = var.frontend_branch
+  branch_stage = var.frontend_branch_stage
+  domain_name  = var.frontend_domain
+  subdomains   = var.frontend_subdomains
+
+  environment_variables = merge(var.frontend_env, {
+    NEXT_PUBLIC_API_URL = "https://${var.api_hostname}/api/v1"
+    BASE_URL            = "https://${var.frontend_domain}"
+  })
+
+  cloudflare_zone_id = var.cloudflare_zone_id
+  proxied            = var.frontend_proxied
+  aws_profile        = var.aws_profile
+  aws_region         = var.aws_region
 }
 
 module "monitoring" {
@@ -105,9 +128,4 @@ module "monitoring" {
   db_port              = module.database.db_port
   db_name              = var.app_secrets["POSTGRES_DB"]
   db_master_secret_arn = module.database.db_master_secret_arn
-
-  alb_enabled        = var.monitoring_hostname != null
-  https_listener_arn = module.backend.https_listener_arn
-  hostname           = var.monitoring_hostname
-  allowed_cidrs      = var.monitoring_allowed_cidrs
 }

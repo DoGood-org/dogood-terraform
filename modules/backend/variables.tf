@@ -105,6 +105,18 @@ variable "api_hostname" {
   type        = string
 }
 
+variable "api_proxied" {
+  description = "Proxy api_hostname through Cloudflare"
+  type        = bool
+  default     = true
+}
+
+variable "cloudflare_zone_id" {
+  description = "Zone for the API CNAME and the ACM validation records; null: no records (see outputs)"
+  type        = string
+  default     = null
+}
+
 variable "ecs_exporter_enabled" {
   description = "ecs_exporter sidecar in the backend task (task CPU/memory metrics for Prometheus)"
   type        = bool

@@ -35,10 +35,6 @@ output "azs" {
   value = local.azs
 }
 
-output "nat_security_group_ids" {
-  value = module.nat[*].security_group_id
-}
-
 output "monitoring_security_group_id" {
   description = "null when monitoring is disabled"
   value       = module.monitoring_sg.id
