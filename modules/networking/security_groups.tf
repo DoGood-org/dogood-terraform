@@ -1,6 +1,6 @@
 module "alb_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   name            = "${var.stage}-alb-sg"
   description     = "Security group for public application load balancer"
@@ -40,7 +40,7 @@ module "alb_sg" {
 
 module "instance_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   name            = "${var.stage}-instance-sg"
   description     = "Security group for ECS tasks"
@@ -113,7 +113,7 @@ module "instance_sg" {
 
 module "db_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   name            = "${var.stage}-db-sg"
   description     = "Security group for the RDS instance"
@@ -156,7 +156,7 @@ module "db_sg" {
 
 module "db_proxy_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   create = var.db_proxy_enabled
 
@@ -200,7 +200,7 @@ module "db_proxy_sg" {
 # Monitoring task (Prometheus, Grafana, exporters). No ingress: Grafana only through SSM.
 module "monitoring_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   create = var.monitoring_enabled
 

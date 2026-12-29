@@ -16,7 +16,7 @@ locals {
 
 module "nat" {
   source  = "RaJiska/fck-nat/aws"
-  version = "~> 1.6"
+  version = "1.6.1"
 
   count = local.nat_count
 
@@ -25,6 +25,7 @@ module "nat" {
   vpc_id        = module.vpc.vpc_id
   subnet_id     = module.vpc.public_subnets[count.index]
   instance_type = var.nat_instance_type
+  ami_id        = var.nat_ami_id
   ha_mode       = true
 
   update_route_tables = true

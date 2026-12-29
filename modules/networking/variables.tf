@@ -18,6 +18,12 @@ variable "nat_instance_type" {
   type = string
 }
 
+variable "nat_ami_id" {
+  description = "Pinned fck-nat AMI; null: the module picks the latest one"
+  type        = string
+  default     = null
+}
+
 variable "app_egress_ports" {
   description = "TCP ports the tasks may reach on the internet through the NAT instance"
   type        = list(number)

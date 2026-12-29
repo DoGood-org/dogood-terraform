@@ -36,7 +36,7 @@ resource "terraform_data" "prerequisites" {
 # and EC2 APIs through NAT), so there is no separate discovery sidecar.
 module "service" {
   source  = "terraform-aws-modules/ecs/aws//modules/service"
-  version = "~> 7.0"
+  version = "7.6.3"
 
   name         = "monitoring"
   family       = "${var.stage}-monitoring"
@@ -100,7 +100,7 @@ module "service" {
     }
 
     grafana = {
-      image     = "grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f"
+      image     = "grafana/grafana:13.2.9@sha256:94711c873c74528fde082ed745937deb3fbea9f281d4b5793368b259cd7c0e18"
       essential = true
 
       memoryReservation = 256

@@ -31,7 +31,7 @@ resource "terraform_data" "target_group" {
 
 module "ecs_cluster" {
   source  = "terraform-aws-modules/ecs/aws//modules/cluster"
-  version = "~> 7.0"
+  version = "7.6.3"
 
   name = "${var.stage}-cluster"
 
@@ -49,7 +49,7 @@ module "ecs_cluster" {
 
 module "ecs_service" {
   source  = "terraform-aws-modules/ecs/aws//modules/service"
-  version = "~> 7.0"
+  version = "7.6.3"
 
   name        = "dogood-backend"
   family      = "${var.stage}-dogood-backend"

@@ -1,7 +1,7 @@
 # S3 gateway (free): ECR image layers bypass the NAT instance
 module "vpc_endpoints" {
   source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
-  version = "~> 6.0"
+  version = "6.9.0"
 
   vpc_id = module.vpc.vpc_id
 

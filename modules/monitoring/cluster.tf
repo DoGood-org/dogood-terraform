@@ -18,7 +18,7 @@ resource "aws_ecs_cluster" "this" {
 
 module "host_sg" {
   source  = "terraform-aws-modules/security-group/aws"
-  version = "~> 6.0"
+  version = "6.0.0"
 
   name            = "${var.stage}-monitoring-host-sg"
   description     = "Monitoring container instance (ECS agent); the task has its own SG"

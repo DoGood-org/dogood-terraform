@@ -21,7 +21,7 @@ locals {
 
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
-  version = "~> 10.0"
+  version = "10.5.1"
 
   for_each = local.albs
 

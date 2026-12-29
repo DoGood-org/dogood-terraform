@@ -13,6 +13,7 @@ module "network" {
   db_port           = var.db_port
   app_port          = var.app_port
   nat_instance_type = var.nat_instance_type
+  nat_ami_id        = var.nat_ami_id
   app_egress_ports  = var.app_egress_ports
   db_proxy_enabled  = var.db_proxy_enabled
   nat_per_az        = var.nat_per_az

@@ -31,6 +31,17 @@ variable "nat_instance_type" {
   default     = "t4g.nano"
 }
 
+variable "nat_ami_id" {
+  description = "Pinned fck-nat AMI (owner 568608671756) for aws_region and the nat_instance_type architecture; null: latest"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.nat_ami_id == null || can(regex("^ami-[0-9a-f]+$", var.nat_ami_id))
+    error_message = "nat_ami_id must look like ami-0123456789abcdef0."
+  }
+}
+
 variable "nat_per_az" {
   description = "One fck-nat instance per AZ, each private route table through its own AZ; false: one instance in the first AZ"
   type        = bool
