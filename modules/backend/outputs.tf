@@ -16,11 +16,6 @@ output "internal_load_balancer_dns_name" {
   value       = try(module.alb["internal"].dns_name, null)
 }
 
-output "https_listener_arn" {
-  description = "HTTPS listener of the public ALB; null without TLS"
-  value       = local.https_enabled ? module.alb["public"].listeners["https"].arn : null
-}
-
 output "acm_validation_records" {
   description = "CNAMEs to add in Cloudflare (DNS only) to validate the ALB certificate"
   value = {

@@ -122,31 +122,25 @@ module "service" {
 
       cloudwatch_log_group_name = "${local.log_group_prefix}/grafana"
 
-      environment = concat(
-        [
-          { name = "GF_PATHS_PROVISIONING", value = "/var/lib/grafana/provisioning" },
-          { name = "GF_SERVER_HTTP_PORT", value = tostring(var.grafana_port) },
-          { name = "GF_SECURITY_DISABLE_GRAVATAR", value = "true" },
-          { name = "GF_SNAPSHOTS_EXTERNAL_ENABLED", value = "false" },
-          { name = "GF_PLUGINS_PLUGIN_ADMIN_ENABLED", value = "false" },
-          { name = "GF_ANALYTICS_REPORTING_ENABLED", value = "false" },
-          { name = "GF_ANALYTICS_CHECK_FOR_UPDATES", value = "false" },
-          { name = "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES", value = "false" },
-          { name = "GF_NEWS_NEWS_FEED_ENABLED", value = "false" },
-          { name = "GF_AWS_ALLOWED_AUTH_PROVIDERS", value = "default" },
-          { name = "GF_AWS_ASSUME_ROLE_ENABLED", value = "false" },
-          {
-            name = "DATASOURCES_YAML"
-            value = templatefile("${path.module}/templates/datasources.yaml.tftpl", {
-              region = data.aws_region.current.region
-            })
-          },
-        ],
-        var.alb_enabled ? [
-          { name = "GF_SERVER_ROOT_URL", value = "https://${var.hostname}/" },
-          { name = "GF_SECURITY_COOKIE_SECURE", value = "true" },
-        ] : []
-      )
+      environment = [
+        { name = "GF_PATHS_PROVISIONING", value = "/var/lib/grafana/provisioning" },
+        { name = "GF_SERVER_HTTP_PORT", value = tostring(var.grafana_port) },
+        { name = "GF_SECURITY_DISABLE_GRAVATAR", value = "true" },
+        { name = "GF_SNAPSHOTS_EXTERNAL_ENABLED", value = "false" },
+        { name = "GF_PLUGINS_PLUGIN_ADMIN_ENABLED", value = "false" },
+        { name = "GF_ANALYTICS_REPORTING_ENABLED", value = "false" },
+        { name = "GF_ANALYTICS_CHECK_FOR_UPDATES", value = "false" },
+        { name = "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES", value = "false" },
+        { name = "GF_NEWS_NEWS_FEED_ENABLED", value = "false" },
+        { name = "GF_AWS_ALLOWED_AUTH_PROVIDERS", value = "default" },
+        { name = "GF_AWS_ASSUME_ROLE_ENABLED", value = "false" },
+        {
+          name = "DATASOURCES_YAML"
+          value = templatefile("${path.module}/templates/datasources.yaml.tftpl", {
+            region = data.aws_region.current.region
+          })
+        },
+      ]
 
       secrets = [{
         name      = "GF_SECURITY_ADMIN_PASSWORD"
@@ -234,15 +228,6 @@ module "service" {
       }
     }
   }
-
-  load_balancer = var.alb_enabled ? {
-    grafana = {
-      target_group_arn = terraform_data.grafana_target_group[0].output
-      container_name   = "grafana"
-      container_port   = var.grafana_port
-    }
-  } : null
-  health_check_grace_period_seconds = var.alb_enabled ? 120 : null
 
   deployment_circuit_breaker = {
     enable   = true

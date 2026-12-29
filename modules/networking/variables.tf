@@ -50,7 +50,3 @@ variable "ecs_exporter_port" {
   description = "ecs_exporter sidecar port in the backend task"
   type        = number
 }
-
-variable "grafana_port" {
-  type = number
-}

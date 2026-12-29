@@ -19,12 +19,6 @@ locals {
   }
 }
 
-# Single ALB before both toggles existed
-moved {
-  from = module.alb
-  to   = module.alb["public"]
-}
-
 module "alb" {
   source  = "terraform-aws-modules/alb/aws"
   version = "~> 10.0"
@@ -43,7 +37,7 @@ module "alb" {
   enable_deletion_protection = false
 
   # Public ALB with TLS: 80 redirects to 443; on 443 api_hostname goes to the app and any
-  # other host gets 404 (the monitoring module adds its own rules for monitoring_hostname).
+  # other host gets 404.
   # Internal ALB, or no hostnames set: plain HTTP on 80 and 443, everything to the app.
   listeners = {
     http = {
@@ -76,6 +70,35 @@ module "alb" {
 
       rules = {
         for key, rule in {
+          api_v1 = {
+            priority = 90
+            actions  = [{ forward = { target_group_key = "app" } }]
+            conditions = [
+              { host_header = { values = [var.api_hostname] } },
+              { path_pattern = { values = ["/api/v1/*"] } },
+            ]
+          }
+          # Workaround for the frontend proxy (src/proxy.ts): new URL("auth/x", ".../api/v1") drops
+          # "v1" and requests /api/auth/x. Rewrite unversioned /api/* to /api/v1/*. Remove once the
+          # frontend builds the URL correctly. api_v1 above keeps correct paths untouched.
+          api_unversioned = {
+            priority = 95
+            actions  = [{ forward = { target_group_key = "app" } }]
+            conditions = [
+              { host_header = { values = [var.api_hostname] } },
+              { path_pattern = { values = ["/api/*"] } },
+            ]
+            transform = {
+              url-rewrite = {
+                url_rewrite_config = {
+                  rewrite = {
+                    regex   = "^/api/(.*)$"
+                    replace = "/api/v1/$1"
+                  }
+                }
+              }
+            }
+          }
           api = {
             priority = 100
             actions  = [{ forward = { target_group_key = "app" } }]

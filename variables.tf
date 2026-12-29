@@ -176,15 +176,101 @@ variable "api_hostname" {
   }
 }
 
+variable "api_proxied" {
+  description = "Proxy api_hostname through Cloudflare (orange cloud); false: DNS only"
+  type        = bool
+  default     = true
+}
+
+# --- DNS (Cloudflare) ---
+
+variable "cloudflare_api_token" {
+  description = "Token with Zone:DNS:Edit on the zone; null: taken from CLOUDFLARE_API_TOKEN"
+  type        = string
+  sensitive   = true
+  default     = null
+}
+
+variable "cloudflare_zone_id" {
+  description = "Zone the stage's records are created in (API, ACM validation, frontend); null: no DNS records, they are only shown in outputs"
+  type        = string
+  default     = null
+}
+
+# --- Frontend (Amplify) ---
+
+variable "amplify_app_id" {
+  description = "Existing Amplify app (created in the console, not managed here); null: no frontend in this stage"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.amplify_app_id == null || var.api_hostname != null
+    error_message = "The frontend needs api_hostname (NEXT_PUBLIC_API_URL is built from it)."
+  }
+}
+
+variable "frontend_branch" {
+  description = "Git branch the stage deploys, e.g. develop"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.amplify_app_id == null || var.frontend_branch != null
+    error_message = "frontend_branch is required when amplify_app_id is set."
+  }
+}
+
+variable "frontend_branch_stage" {
+  description = "Amplify branch stage: PRODUCTION, BETA, DEVELOPMENT, EXPERIMENTAL or PULL_REQUEST"
+  type        = string
+  default     = "PRODUCTION"
+}
+
+variable "frontend_domain" {
+  description = "Domain of the stage's Amplify domain association: <stage>.dogood.ink, or dogood.ink for prod"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.amplify_app_id == null || var.frontend_domain != null
+    error_message = "frontend_domain is required when amplify_app_id is set."
+  }
+}
+
+variable "frontend_subdomains" {
+  description = "Prefixes under frontend_domain served by the branch; \"\" is frontend_domain itself"
+  type        = list(string)
+  default     = [""]
+}
+
+variable "frontend_proxied" {
+  description = "Proxy the frontend hostnames through Cloudflare (orange cloud); false: DNS only"
+  type        = bool
+  default     = true
+}
+
+variable "frontend_env" {
+  description = "Branch environment variables; NEXT_PUBLIC_API_URL and BASE_URL are set from api_hostname and frontend_domain"
+  type        = map(string)
+  sensitive   = true
+  default     = {}
+}
+
 variable "ecr_repository_name" {
   description = "Backend ECR repository, ending with -<stage>"
+  type        = string
+}
+
+variable "backend_image_tag" {
+  description = "Backend image tag in ecr_repository_name (CI tags images with the commit SHA)"
   type        = string
 }
 
 # --- Monitoring ---
 
 variable "monitoring_enabled" {
-  description = "Deploy the monitoring stack (Prometheus, Grafana, exporters on ECS EC2), node_exporter on NAT and the ecs_exporter sidecar"
+  description = "Deploy the monitoring stack (Prometheus, Grafana, exporters on ECS EC2; access only through SSM), node_exporter on NAT and the ecs_exporter sidecar"
   type        = bool
   default     = false
 }
@@ -216,33 +302,6 @@ variable "backend_metrics_path" {
   description = "Backend app metrics path scraped on app_port; null: don't scrape the app"
   type        = string
   default     = "/metrics"
-}
-
-variable "monitoring_hostname" {
-  description = "Grafana host on the public ALB (e.g. monitoring.dogood.ink); null: Grafana only through the SSM tunnel"
-  type        = string
-  default     = null
-
-  validation {
-    condition     = var.monitoring_hostname == null || (var.monitoring_enabled && var.api_hostname != null)
-    error_message = "monitoring_hostname needs monitoring_enabled = true and api_hostname (HTTPS listener)."
-  }
-}
-
-variable "monitoring_allowed_cidrs" {
-  description = "Source IPs (CIDR) allowed to reach monitoring_hostname, max 4 (ALB rule limit); others get 403"
-  type        = list(string)
-  default     = []
-
-  validation {
-    condition     = length(var.monitoring_allowed_cidrs) <= 4 && alltrue([for c in var.monitoring_allowed_cidrs : can(cidrhost(c, 0))])
-    error_message = "monitoring_allowed_cidrs: at most 4 valid CIDRs."
-  }
-
-  validation {
-    condition     = var.monitoring_hostname == null || length(var.monitoring_allowed_cidrs) > 0
-    error_message = "monitoring_hostname needs at least one CIDR in monitoring_allowed_cidrs."
-  }
 }
 
 # --- Application ---

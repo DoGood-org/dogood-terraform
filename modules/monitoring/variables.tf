@@ -92,24 +92,3 @@ variable "db_master_secret_arn" {
   description = "Used only by the init container that creates the pg_monitor role"
   type        = string
 }
-
-# --- Grafana access through the ALB ---
-
-variable "alb_enabled" {
-  description = "Expose Grafana through the public ALB HTTPS listener"
-  type        = bool
-}
-
-variable "https_listener_arn" {
-  type = string
-}
-
-variable "hostname" {
-  description = "Grafana host on the ALB (monitoring.*)"
-  type        = string
-}
-
-variable "allowed_cidrs" {
-  description = "Source IPs allowed to reach Grafana; anything else on the host gets 403"
-  type        = list(string)
-}
